@@ -1,0 +1,36 @@
+volumes:
+  postgres_data:
+    driver: local
+
+services:
+  php:
+    build:
+      context: ./docker
+      dockerfile: Dockerfile
+    ports:
+      - 8000:8000
+    volumes:
+      - ./:/usr/src/app
+    environment:
+      - DB_HOST=postgres
+    networks:
+      - main-network
+    depends_on:
+      - postgres
+  postgres:
+    image: postgres:15
+    restart: unless-stopped
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    environment:
+      - POSTGRES_DB=simple
+      - POSTGRES_USER=default
+      - POSTGRES_PASSWORD=secret
+    networks:
+      - main-network
+
+networks:
+  main-network:
+    driver: bridge
